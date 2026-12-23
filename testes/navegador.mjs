@@ -22,7 +22,19 @@ contexto.on('request', (r) => r.url().startsWith('http') && enderecos.add(`${r.m
 
 const pagina = await contexto.newPage();
 pagina.on('pageerror', (e) => console.log('ERRO NA PÁGINA', e));
-pagina.on('dialog', (d) => d.accept());
+let avisosDeSaida = 0;
+pagina.on('dialog', (d) => {
+  if (d.type() !== 'beforeunload') return d.accept();
+  avisosDeSaida++;
+  return d.dismiss(); // "Cancelar": continuar na página
+});
+/** Tenta sair da página e devolve quantos avisos do navegador apareceram. */
+async function tentarSair(comando) {
+  avisosDeSaida = 0;
+  await pagina.evaluate((c) => void setTimeout(() => (c === 'recarregar' ? location.reload() : (location.href = 'about:blank')), 0), comando);
+  await pagina.waitForTimeout(700);
+  return avisosDeSaida;
+}
 const cartao = (n) => pagina.locator('.cartao').nth(n);
 const estado = (n, texto, limite = 100_000) => cartao(n).locator('.estado', { hasText: texto }).waitFor({ timeout: limite });
 
@@ -52,6 +64,8 @@ try {
 
   await pagina.locator('#modelo-texto', { hasText: 'Baixando o modelo' }).waitFor({ timeout: 60_000 });
   passo('o download do modelo tem barra própria');
+  assert.equal(await tentarSair('recarregar'), 1);
+  passo('recarregar durante a transcrição pede confirmação');
   await estado(2, 'Transcrição concluída');
   const texto = cartao(2).locator('.texto');
   const lido = (await texto.innerText()).toLowerCase();
@@ -61,6 +75,11 @@ try {
   passo('.opus transcrito em português');
   await pagina.locator('[data-modelo=rapido] .tamanho', { hasText: 'Já baixado' }).waitFor();
   passo('o modelo fica salvo no navegador');
+
+  assert.equal(await tentarSair('recarregar'), 1);
+  assert.equal(await tentarSair('sair'), 1);
+  assert.ok((await texto.innerText()).toLowerCase().includes('contrato'));
+  passo('sair com texto pendente pede confirmação, e cancelar preserva o texto');
 
   await texto.locator('p').first().click();
   await pagina.keyboard.press('Home');
@@ -98,6 +117,16 @@ try {
   await cartao(2).locator('[data-acao=cancelar]').click();
   await estado(2, 'cancelada');
   passo('cancelar interrompe na hora');
+
+  // Tudo baixado ou copiado: a página recarrega sem perguntar, e o texto não fica salvo.
+  for (const c of await pagina.locator('.cartao').all()) {
+    if (await c.locator('[data-acao=copiar]').isVisible()) await c.locator('[data-acao=copiar]').click();
+  }
+  await pagina.waitForTimeout(300);
+  assert.equal(await tentarSair('recarregar'), 0);
+  await pagina.waitForFunction(() => window.crossOriginIsolated && document.querySelectorAll('.modelo').length === 3);
+  assert.equal(await pagina.locator('.cartao').count(), 0);
+  passo('sem texto pendente, sai sem perguntar e nada fica guardado');
 
   const externos = [...enderecos].filter((e) => !e.includes('localhost'));
   assert.ok(externos.every((e) => /^GET (huggingface\.co|[\w.-]+\.hf\.co|[\w.-]+\.huggingface\.co)$/.test(e)), externos.join(', '));
