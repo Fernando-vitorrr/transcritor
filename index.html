@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <!-- Bloqueia conexões com qualquer endereço que não seja este site e o repositório de modelos (ver sw.js). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; img-src 'self'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co; form-action 'none'; base-uri 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light dark">
+  <title>Transcritor de áudio</title>
+  <meta name="description" content="Transcrição de áudio em português, feita dentro do navegador.">
+  <link rel="icon" href="css/icone.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/estilo.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="topo">
+    <h1>Transcritor</h1>
+    <p class="privacidade">
+      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2M3 7h10v7H3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+      O áudio é processado neste computador e não é enviado a nenhum servidor.
+    </p>
+  </header>
+
+  <main>
+    <noscript><p class="aviso erro">Este app precisa de JavaScript ativado no navegador.</p></noscript>
+    <p id="aviso-navegador" class="aviso" role="status" hidden></p>
+
+    <section aria-label="Arquivos">
+      <label id="area" class="area" for="arquivos">
+        <input id="arquivos" type="file" multiple accept="audio/*,video/mp4,video/webm,.opus,.ogg,.oga,.mp3,.m4a,.wav,.webm,.mp4">
+        <strong>Arraste os áudios para cá ou clique para escolher</strong>
+        <span>.opus e .ogg do WhatsApp, .mp3, .m4a, .wav, .webm e .mp4</span>
+      </label>
+      <div id="rejeitados" class="aviso erro" role="alert" hidden></div>
+    </section>
+
+    <section aria-labelledby="titulo-modelo">
+      <h2 id="titulo-modelo">Modelo</h2>
+      <fieldset id="modelos" class="modelos" aria-labelledby="titulo-modelo"></fieldset>
+      <p class="nota">O modelo é baixado no primeiro uso e fica salvo no navegador. Depois disso, não precisa baixar de novo.</p>
+      <details class="avancado">
+        <summary>Opções avançadas</summary>
+        <label for="processamento">Processamento</label>
+        <select id="processamento">
+          <option value="auto">Automático (recomendado)</option>
+          <option value="wasm">Somente processador</option>
+        </select>
+        <p class="nota">Se o texto sair sem sentido ou o app travar com a placa de vídeo, escolha “Somente processador”. <span id="ambiente"></span></p>
+      </details>
+    </section>
+
+    <div class="acoes">
+      <button id="iniciar" class="principal" type="button" disabled>Transcrever</button>
+      <label class="opcao"><input id="tempos" type="checkbox"> Incluir marcações de tempo</label>
+    </div>
+
+    <section id="painel-modelo" class="painel" aria-label="Download do modelo" hidden>
+      <div class="linha"><span id="modelo-texto" role="status"></span><span id="modelo-valor" class="valor"></span></div>
+      <progress id="modelo-barra" max="1" aria-label="Download do modelo"></progress>
+    </section>
+
+    <section id="fila" class="fila" aria-label="Transcrições"></section>
+  </main>
+
+  <footer>
+    <p>Funciona melhor no Chrome ou no Edge atualizado, no computador. A transcrição é automática e pode conter erros: confira nomes, números e datas no áudio. Nada fica salvo ao fechar a página.</p>
+  </footer>
+
+  <template id="modelo-cartao">
+    <article class="cartao">
+      <header>
+        <div class="identificacao"><h3></h3><p class="meta"></p></div>
+        <div class="controles">
+          <button type="button" data-acao="cancelar">Cancelar</button>
+          <button type="button" data-acao="refazer">Transcrever de novo</button>
+          <button type="button" data-acao="remover">Remover</button>
+        </div>
+      </header>
+      <p class="estado" role="status"></p>
+      <div class="andamento" hidden>
+        <progress max="1" aria-label="Andamento da transcrição"></progress>
+        <div class="linha"><span class="valor porcento"></span><span class="restante"></span></div>
+      </div>
+      <div class="resultado" hidden>
+        <div class="texto" role="textbox" aria-multiline="true" aria-label="Texto da transcrição" spellcheck="true" lang="pt-BR"></div>
+        <div class="saidas">
+          <button type="button" data-acao="copiar">Copiar</button>
+          <button type="button" data-acao="txt">Baixar .txt</button>
+          <button type="button" data-acao="docx">Baixar .docx</button>
+        </div>
+      </div>
+    </article>
+  </template>
+</body>
+</html>
