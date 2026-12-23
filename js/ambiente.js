@@ -28,19 +28,18 @@ export async function ativarIsolamento(podeRecarregar) {
   }
 }
 
-export async function detectarGpu() {
+export async function temGpu() {
   try {
     const adaptador = await navigator.gpu?.requestAdapter();
-    if (!adaptador || adaptador.info?.isFallbackAdapter) return { webgpu: false, f16: false };
-    return { webgpu: true, f16: adaptador.features.has('shader-f16') };
+    // O adaptador "fallback" simula a placa de vídeo no processador: seria mais lento.
+    return Boolean(adaptador) && !adaptador.info?.isFallbackAdapter;
   } catch {
-    return { webgpu: false, f16: false };
+    return false;
   }
 }
 
-export function dispositivoPara(modelo, gpu, preferencia) {
-  const precisaF16 = Object.values(modelo.gpu.dtype).some((d) => d.includes('f16') || d === 'fp16');
-  return preferencia === 'auto' && gpu.webgpu && (gpu.f16 || !precisaF16) ? 'webgpu' : 'wasm';
+export function dispositivoPara(gpu, preferencia) {
+  return preferencia === 'auto' && gpu ? 'webgpu' : 'wasm';
 }
 
 /** O modelo (na variante deste dispositivo) já está no cache do navegador? */

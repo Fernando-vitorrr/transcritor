@@ -1,7 +1,7 @@
 // Página principal: liga os controles, mantém a fila e conversa com o worker.
 
 import { EXTENSOES, MODELOS, modeloPorId } from './config.js';
-import { ativarIsolamento, detectarGpu, dispositivoPara, modeloBaixado, navegadorSuportado } from './ambiente.js';
+import { ativarIsolamento, temGpu, dispositivoPara, modeloBaixado, navegadorSuportado } from './ambiente.js';
 import { Cartao } from './cartao.js';
 import { codigoDoErro, mensagemDeErro } from './erros.js';
 import { criarWorker, decodificarNaPagina } from './trabalhador.js';
@@ -10,13 +10,13 @@ const $ = (id) => document.getElementById(id);
 const fila = [];
 let atual = null; // cartão em processamento
 let worker = null;
-let gpu = { webgpu: false, f16: false };
+let gpu = false; // WebGPU disponível
 let travaDeTela = null;
 
 // ---------- Modelos ----------
 
 const modeloEscolhido = () => modeloPorId(document.querySelector('input[name=modelo]:checked').value);
-const dispositivoDe = (modelo) => dispositivoPara(modelo, gpu, $('processamento').value);
+const dispositivoEscolhido = () => dispositivoPara(gpu, $('processamento').value);
 
 function montarModelos() {
   for (const m of MODELOS) {
@@ -34,8 +34,8 @@ function montarModelos() {
 }
 
 async function atualizarModelos() {
+  const dispositivo = dispositivoEscolhido();
   for (const m of MODELOS) {
-    const dispositivo = dispositivoDe(m);
     const { mb } = dispositivo === 'webgpu' ? m.gpu : m.cpu;
     const rotulo = document.querySelector(`[data-modelo=${m.id}]`);
     const lento = m.pesado && dispositivo === 'wasm' ? ' Neste computador, pode levar várias vezes a duração do áudio.' : '';
@@ -97,7 +97,7 @@ function proximo() {
   if (!atual) return;
   const modelo = modeloEscolhido();
   atual.mudar('preparando');
-  enviar({ arquivo: atual.arquivo, modelo: modelo.id, dispositivo: dispositivoDe(modelo) });
+  enviar({ arquivo: atual.arquivo, modelo: modelo.id, dispositivo: dispositivoEscolhido() });
 }
 
 function encerrarAtual() {
@@ -262,8 +262,8 @@ async function iniciar() {
   $('tempos').checked = false;
   ligarEventos();
   ativarIsolamento(() => !fila.length);
-  gpu = await detectarGpu();
-  $('ambiente').textContent = gpu.webgpu
+  gpu = await temGpu();
+  $('ambiente').textContent = gpu
     ? 'Placa de vídeo compatível encontrada.'
     : 'Placa de vídeo compatível não encontrada: o processador será usado.';
   await atualizarModelos();
