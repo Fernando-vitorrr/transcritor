@@ -12,7 +12,7 @@ export const MODELOS = [
   {
     id: 'rapido',
     nome: 'Rápido',
-    descricao: 'Para ter uma ideia do conteúdo. Erra mais nomes, números e termos jurídicos.',
+    descricao: 'Só para ter uma ideia do conteúdo. Erra bastante, sobretudo nomes e termos jurídicos.',
     repo: 'onnx-community/whisper-base',
     revisao: '27a07b4b52b3a4c5886134bb4320e93e1a4bbc7c',
     gpu: { dtype: { encoder_model: 'fp32', decoder_model_merged: 'q4' }, mb: 209 },

@@ -38,7 +38,7 @@ async function atualizarModelos() {
   for (const m of MODELOS) {
     const { mb } = dispositivo === 'webgpu' ? m.gpu : m.cpu;
     const rotulo = document.querySelector(`[data-modelo=${m.id}]`);
-    const lento = m.pesado && dispositivo === 'wasm' ? ' Neste computador, pode levar várias vezes a duração do áudio.' : '';
+    const lento = m.pesado && dispositivo === 'wasm' ? ' Neste computador, pode levar o dobro da duração do áudio ou mais.' : '';
     rotulo.querySelector('p').textContent = m.descricao + lento;
     rotulo.querySelector('.tamanho').textContent = (await modeloBaixado(m, dispositivo))
       ? 'Já baixado'

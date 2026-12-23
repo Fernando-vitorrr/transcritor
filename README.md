@@ -17,7 +17,13 @@ O texto **não fica salvo**: ao fechar ou recarregar a página, ele se perde. O 
 
 ### Qual modelo escolher
 
-@@TABELA@@
+| Modelo | Download sem / com placa de vídeo | Erros no teste | Tempo no teste |
+| --- | --- | --- | --- |
+| **Rápido** (Whisper base) | 80 MB / 209 MB | 30% das palavras | 1/4 da duração do áudio |
+| **Equilibrado**, padrão (Whisper small) | 252 MB / 589 MB | 12% | igual à duração do áudio |
+| **Melhor qualidade** (Whisper large-v3-turbo) | 1,1 GB / 762 MB | 8% | 2 vezes a duração do áudio |
+
+O teste usou 87 segundos de frases lidas em português, do conjunto público FLEURS, só com o processador (4 núcleos). A amostra é pequena: use os números para comparar os modelos entre si, não como garantia. Áudio com ruído ou várias pessoas falando ao mesmo tempo tende a ter mais erros. Parte dos “erros” é só grafia diferente, como “20” e “vinte”.
 
 O modelo é baixado no primeiro uso e fica guardado no navegador. Nas vezes seguintes, começa direto. Limpar os dados do site ou usar uma janela anônima obriga a baixar de novo.
 

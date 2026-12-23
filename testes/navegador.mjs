@@ -42,8 +42,8 @@ try {
   await pagina.setInputFiles('#arquivos', [
     { name: 'corrompido.mp3', mimeType: 'audio/mpeg', buffer: Buffer.from('isto não é um mp3'.repeat(50)) },
     { name: 'vazio.opus', mimeType: 'audio/ogg', buffer: Buffer.alloc(0) },
-    audio('recado.opus'),
   ]);
+  await pagina.setInputFiles('#arquivos', audio('recado.opus'));
   await pagina.check('input[value=rapido]');
   await pagina.click('#iniciar');
   await estado(0, 'Não foi possível ler o áudio');
