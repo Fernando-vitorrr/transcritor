@@ -1,0 +1,11 @@
+{
+  "name": "transcritor",
+  "private": true,
+  "type": "module",
+  "description": "Só para os testes. O site não tem etapa de build nem dependências a instalar.",
+  "scripts": {
+    "servir": "node testes/servidor.mjs",
+    "test": "node --test testes/unidade/*.test.js",
+    "test:navegador": "node testes/navegador.mjs"
+  }
+}
